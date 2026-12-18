@@ -73,6 +73,25 @@ Optional `appsettings.json` (defaults shown):
 }
 ```
 
+## Cryptographic choices
+
+Inventory of the primitives and parameters this library uses, for audits and future migrations.
+
+| Purpose | Algorithm and parameters | Notes |
+|---|---|---|
+| Symmetric encryption (`IEncryptionService`) | AES-GCM, random 96-bit nonce, 128-bit tag | Use 256-bit keys. Encrypting with 128/192-bit keys is deprecated since 2.1.0 (warning logged) and will be rejected in 3.0.0; decryption keeps accepting them. |
+| At-rest envelopes (`IAtRestEncryptionService`) | AES-256-GCM in the versioned `SNEN` envelope | The header carries a format version and a KDF identifier, so new KDFs or ciphers can be added without breaking existing data. |
+| Passphrase key derivation | PBKDF2-HMAC-SHA256, 600,000 iterations by default (minimum 100,000), 16-byte random salt | Configurable via `CryptographySettings`. |
+| High-entropy key derivation | HKDF-SHA256 | For secrets that are already random (not passwords). |
+| Hashing (`IHashService`) | SHA-256 / SHA-384 / SHA-512, SHA3-256 / SHA3-384 / SHA3-512 | SHA-3 needs OS support; check availability before relying on it in portable code. |
+| Message authentication (`IHmacService`) | HMAC with SHA-256 / SHA-384 / SHA-512 or SHA3-256 / SHA3-384 / SHA3-512 | Constant-time verification; SHA-3 variants need OS support. |
+| Digital signatures (`IDigitalSignatureService`) | RSA, minimum 2048 bits, PSS (default) or PKCS#1 v1.5 | Quantum-vulnerable like every RSA/ECC scheme. Post-quantum signatures (ML-DSA) are not offered yet; see below. |
+| Tokens (`ISecureTokenService`) | `RandomNumberGenerator`, 32 bytes by default | |
+
+**Deprecated:** the string-key overloads `IEncryptionService.Encrypt(string, string)` / `Decrypt(string, string)` derive the AES key with a single unsalted SHA-256, which is fast to brute-force when the key string is a password. They are `[Obsolete]` since 2.1.0 and remain only so existing ciphertexts can be read and re-encrypted: use a random 32-byte key or `IAtRestEncryptionService` with a passphrase instead.
+
+**Post-quantum outlook:** symmetric primitives (AES-256, SHA-256 and up) keep an adequate margin against known quantum attacks. RSA signatures do not, but signatures are not exposed to "harvest now, decrypt later": the risk is forgery after large quantum computers exist. ML-DSA will be added when a consumer needs long-lived signatures or JWTs move to asymmetric signing, provided the target platforms support .NET's `MLDsa`.
+
 ## Project Structure
 
 ```

@@ -1,7 +1,7 @@
 # StangaNetLib.Cryptography
 
 [![.NET CI](https://github.com/StangaNet/StangaNetLib.Cryptography/actions/workflows/main.yml/badge.svg)](https://github.com/StangaNet/StangaNetLib.Cryptography/actions/workflows/main.yml)
-![NuGet](https://img.shields.io/badge/nuget-1.1.1-blue)
+![NuGet](https://img.shields.io/badge/nuget-2.0.0-blue)
 ![.NET](https://img.shields.io/badge/.NET-10.0%20%7C%2011.0-512BD4)
 
 Hashing, HMAC, key derivation (PBKDF2/HKDF), AES-GCM encryption, at-rest blob/stream envelopes (AES-GCM + PBKDF2/HKDF), RSA digital signatures, and secure token generation. Failures surface as `Result` / `Result<T>` from [`StangaNetLib.Core`](https://github.com/StangaNet/StangaNetLib.Core).
@@ -21,7 +21,7 @@ The package is hosted on **GitHub Packages** (pulls Core from the same feed).
 
 ```xml
 <!-- .csproj -->
-<PackageReference Include="StangaNetLib.Cryptography" Version="1.1.1" />
+<PackageReference Include="StangaNetLib.Cryptography" Version="2.0.0" />
 ```
 
 ## Supported frameworks

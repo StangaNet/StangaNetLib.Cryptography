@@ -1,15 +1,21 @@
 using System.Security.Cryptography;
 using System.Text;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using StangaNetLib.Core.Common;
 using StangaNetLib.Core.Guards;
 using StangaNetLib.Cryptography.Abstractions;
 
 namespace StangaNetLib.Cryptography.Implementations;
 
-internal sealed class AesGcmEncryptionService : IEncryptionService
+internal sealed class AesGcmEncryptionService(ILogger<AesGcmEncryptionService>? logger = null) : IEncryptionService
 {
     private const int NonceSize = 12;
     private const int TagSize = 16;
+    private const int RecommendedKeySize = 32;
+
+    private readonly ILogger _logger = logger ?? NullLogger<AesGcmEncryptionService>.Instance;
+    private int _shortKeyWarningLogged;
 
     public Result<byte[]> Encrypt(byte[] plaintext, byte[] key)
     {
@@ -19,6 +25,14 @@ internal sealed class AesGcmEncryptionService : IEncryptionService
         if (!IsValidKeySize(key.Length))
             return Result<byte[]>.Failure(
                 Error.Validation("key", "AES key must be 16, 24, or 32 bytes (128, 192, or 256 bits)."));
+
+        if (key.Length < RecommendedKeySize && Interlocked.Exchange(ref _shortKeyWarningLogged, 1) == 0)
+        {
+            // Deprecated since 2.1.0, rejected in 3.0.0. Logged once per service instance to avoid flooding logs.
+            _logger.LogWarning(
+                "Encrypting with a {KeyBits}-bit AES key is deprecated and will be rejected in StangaNetLib.Cryptography 3.0.0; use a random 256-bit (32-byte) key.",
+                key.Length * 8);
+        }
 
         var nonce = RandomNumberGenerator.GetBytes(NonceSize);
         var ciphertext = new byte[plaintext.Length];

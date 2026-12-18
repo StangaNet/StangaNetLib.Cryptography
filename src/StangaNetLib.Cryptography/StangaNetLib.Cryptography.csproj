@@ -3,7 +3,7 @@
     <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <AssemblyName>StangaNetLib.Cryptography</AssemblyName>
     <RootNamespace>StangaNetLib.Cryptography</RootNamespace>
-    <Version>2.0.0</Version>
+    <Version>2.1.0</Version>
     <Description>Hashing, key derivation, HMAC, AES-GCM encryption, at-rest blob/stream envelopes, RSA digital signatures, and secure token generation. Depends on StangaNetLib.Core.</Description>
     <PackageTags>cryptography;hashing;hmac;aes-gcm;pbkdf2;hkdf;at-rest;envelope;rsa;secure-token;stanganet</PackageTags>
   </PropertyGroup>

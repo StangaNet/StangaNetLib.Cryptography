@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## [2.1.0] - 2026-12-18
+
+### Deprecated
+- `IEncryptionService.Encrypt(string, string)` and `Decrypt(string, string)` are `[Obsolete]`: the key is derived with a single unsalted SHA-256, which is fast to brute-force when the key string is a password. They keep working so existing ciphertexts can be read and re-encrypted; use `Encrypt(byte[], byte[])` with a random 32-byte key, or `IAtRestEncryptionService` with a passphrase.
+- Encrypting with 128- or 192-bit AES keys logs a one-time warning per service instance and will be rejected in 3.0.0. Decryption keeps accepting them.
+
+### Added
+- README section "Cryptographic choices": algorithms, parameters, deprecations, and post-quantum outlook.
+- Dependency on `Microsoft.Extensions.Logging.Abstractions` 10.0.16 (the logger is optional; nothing needs to be registered).
+
 ## [2.0.0] - 2026-12-18
 
 ### Removed
@@ -52,7 +62,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Depends on `StangaNetLib.Core` 1.0.0; Microsoft.Extensions.* pinned to 8.x.
 - CI via shared StangaNet reusable workflow (push / PR / manual; publish outside PRs).
 
-[Unreleased]: https://github.com/StangaNet/StangaNetLib.Cryptography/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/StangaNet/StangaNetLib.Cryptography/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/StangaNet/StangaNetLib.Cryptography/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/StangaNet/StangaNetLib.Cryptography/compare/v1.1.1...v2.0.0
 [1.1.1]: https://github.com/StangaNet/StangaNetLib.Cryptography/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/StangaNet/StangaNetLib.Cryptography/compare/v1.0.1...v1.1.0
